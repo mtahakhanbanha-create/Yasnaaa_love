@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>Ultimate Love Rain Pro</title>
+
+<style>
+html,body{
+  margin:0;
+  overflow:hidden;
+  background: radial-gradient(circle at center,#1a001f,#000);
+}
+canvas{display:block;}
+</style>
+</head>
+
+<body>
+<canvas id="c"></canvas>
+
+<script>
+const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+
+c.width = innerWidth;
+c.height = innerHeight;
+
+let t = 0;
+
+// 💘 قلب‌ها (بی‌نهایت واقعی)
+let hearts = [];
+let texts = [];
+
+// جملات عاشقانه
+const loveTexts = [
+  "دوستت دارم ❤️",
+  "تو همه دنیامی 💙",
+  "عاشقتم 😍",
+  "دل من پیش توئه 💘",
+  "تا ابد با تو 🌙",
+  "تو دلیل لبخندمی 😊",
+];
+
+// ساخت قلب
+function spawnHeart(){
+  return {
+    x: Math.random() * c.width,
+    y: -20,
+    size: Math.random() * 12 + 6,
+    speed: Math.random() * 4 + 2,   // 🔥 سرعت بیشتر
+    rot: Math.random() * Math.PI,
+    rotSpeed: (Math.random() - 0.5) * 0.2,
+    color: `hsl(${Math.random()*360},100%,60%)`
+  };
+}
+
+// ساخت متن عاشقانه
+function spawnText(){
+  return {
+    x: Math.random() * c.width,
+    y: -20,
+    speed: Math.random() * 2 + 1.5,
+    text: loveTexts[Math.floor(Math.random()*loveTexts.length)],
+    alpha: 1
+  };
+}
+
+// قلب اولیه
+for(let i=0;i<150;i++) hearts.push(spawnHeart());
+
+// 💓 قلب
+function drawHeart(x, y, size, color, pulse){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(pulse,pulse);
+
+  ctx.fillStyle = color;
+  ctx.shadowBlur = 25;
+  ctx.shadowColor = color;
+
+  ctx.beginPath();
+
+  for(let i=0;i<360;i+=10){
+    let a = i*Math.PI/180;
+    let px = 16*Math.pow(Math.sin(a),3);
+    let py = 13*Math.cos(a)
+           -5*Math.cos(2*a)
+           -2*Math.cos(3*a)
+           -Math.cos(4*a);
+
+    let X = px * size * 0.12;
+    let Y = -py * size * 0.12;
+
+    if(i===0) ctx.moveTo(X,Y);
+    else ctx.lineTo(X,Y);
+  }
+
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// 💘 آپدیت قلب‌ها
+function updateHearts(){
+  for(let h of hearts){
+    h.y += h.speed;
+    h.x += Math.sin(t*0.02 + h.y*0.01)*1.2; // موج بیشتر
+    h.rot += h.rotSpeed;
+
+    ctx.save();
+    ctx.translate(h.x,h.y);
+    ctx.rotate(h.rot);
+
+    ctx.fillStyle = h.color;
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = h.color;
+
+    ctx.beginPath();
+    for(let i=0;i<360;i+=15){
+      let a = i*Math.PI/180;
+      let px = 16*Math.pow(Math.sin(a),3);
+      let py = 13*Math.cos(a)
+             -5*Math.cos(2*a)
+             -2*Math.cos(3*a)
+             -Math.cos(4*a);
+
+      let X = px * h.size * 0.1;
+      let Y = -py * h.size * 0.1;
+
+      if(i===0) ctx.moveTo(X,Y);
+      else ctx.lineTo(X,Y);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+
+    if(h.y > c.height+50){
+      Object.assign(h, spawnHeart());
+    }
+  }
+
+  // 🔥 تولید دائمی قلب (بی‌نهایت واقعی)
+  if(hearts.length < 400){
+    hearts.push(spawnHeart());
+  }
+}
+
+// 💌 متن‌ها
+function updateTexts(){
+  for(let tItem of texts){
+    tItem.y += tItem.speed;
+    tItem.alpha -= 0.003;
+
+    ctx.globalAlpha = tItem.alpha;
+    ctx.fillStyle = "#ff7ad9";
+    ctx.font = "20px sans-serif";
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = "#ff7ad9";
+
+    ctx.fillText(tItem.text, tItem.x, tItem.y);
+
+    ctx.globalAlpha = 1;
+
+    if(tItem.y > c.height || tItem.alpha <= 0){
+      Object.assign(tItem, spawnText());
+    }
+  }
+
+  // تولید دائمی متن
+  if(texts.length < 40){
+    texts.push(spawnText());
+  }
+}
+
+function animate(){
+  t++;
+
+  // محو نرم
+  ctx.fillStyle = "rgba(0,0,0,0.12)";
+  ctx.fillRect(0,0,c.width,c.height);
+
+  updateHearts();
+  updateTexts();
+
+  // 💓 قلب مرکزی
+  let pulse = 1 + Math.sin(t*0.05)*0.1;
+  drawHeart(c.width/2, c.height/2, 25, "#ff2e8a", pulse);
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+  </html>
